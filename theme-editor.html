@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🎨 Theme Editor — Fee Project</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: #1a1a2e;
+      color: #eee;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      padding: 1.5rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+    }
+    header .logo { font-size: 2rem; }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      background: linear-gradient(90deg, #f7971e, #ffd200);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    header p { font-size: 0.85rem; color: #aaa; }
+
+    /* ── LAYOUT ── */
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 0;
+      min-height: calc(100vh - 90px);
+    }
+
+    /* ── PANEL (LEFT) ── */
+    .panel {
+      background: #16213e;
+      padding: 2rem 1.5rem;
+      overflow-y: auto;
+      border-right: 1px solid rgba(255,255,255,0.07);
+    }
+    .panel-title {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #888;
+      margin-bottom: 1.2rem;
+      margin-top: 1.4rem;
+    }
+    .panel-title:first-child { margin-top: 0; }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      margin-bottom: 0.85rem;
+      background: rgba(255,255,255,0.04);
+      border-radius: 10px;
+      padding: 0.55rem 0.8rem;
+      transition: background 0.2s;
+    }
+    .color-row:hover { background: rgba(255,255,255,0.08); }
+    .color-row label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #ccc;
+      flex: 1;
+    }
+    .color-row span.hex-val {
+      font-size: 0.78rem;
+      color: #888;
+      font-family: monospace;
+      min-width: 72px;
+      text-align: right;
+    }
+    .color-row input[type="color"] {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      padding: 2px;
+      background: none;
+    }
+
+    /* ── ACTIONS ── */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-top: 1.8rem;
+    }
+    .btn {
+      padding: 0.7rem 1rem;
+      border-radius: 10px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #f7971e, #ffd200);
+      color: #1a1a2e;
+    }
+    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      color: #ccc;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.14); }
+    .btn-danger {
+      background: rgba(231,76,60,0.15);
+      color: #e74c3c;
+      border: 1px solid rgba(231,76,60,0.3);
+    }
+    .btn-danger:hover { background: rgba(231,76,60,0.25); }
+
+    /* ── CSS OUTPUT ── */
+    .output-wrap {
+      margin-top: 1.5rem;
+      background: rgba(0,0,0,0.3);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem 0.9rem;
+      background: rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 0.75rem;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .copy-btn {
+      background: rgba(247,151,30,0.15);
+      border: 1px solid rgba(247,151,30,0.3);
+      color: #f7971e;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      transition: background 0.2s;
+    }
+    .copy-btn:hover { background: rgba(247,151,30,0.28); }
+    #css-output {
+      padding: 1rem;
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: #b8e0ff;
+      white-space: pre;
+      overflow-x: auto;
+      line-height: 1.7;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    /* ── PREVIEW (RIGHT) ── */
+    .preview {
+      background: #FDF6EC;
+      overflow-y: auto;
+    }
+
+    /* Preview nav */
+    .pv-nav {
+      background: #2C1A0E;
+      padding: 0 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .pv-brand {
+      font-family: 'Playfair Display', serif;
+      color: #FDF6EC;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pv-links { display: flex; gap: 1.2rem; }
+    .pv-links span { color: #ccc; font-size: 0.85rem; font-weight: 600; }
+    .pv-btn {
+      background: #E8762B;
+      color: white;
+      padding: 0.3rem 0.9rem;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    /* Preview hero */
+    .pv-hero {
+      background: linear-gradient(135deg, #2C1A0E 0%, #6B3F1A 60%, #E8762B 100%);
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+    .pv-hero h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: white;
+      margin-bottom: 0.5rem;
+    }
+    .pv-hero h2 em { color: #FFD580; font-style: italic; }
+    .pv-hero p { color: #e0c9a6; font-size: 0.95rem; }
+
+    /* Preview filter bar */
+    .pv-filter {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      padding: 1rem;
+      background: #F5E6CC;
+      flex-wrap: wrap;
+    }
+    .pv-tag {
+      padding: 0.35rem 0.9rem;
+      border-radius: 2rem;
+      border: 2px solid #b86114;
+      color: #991b1b;
+      font-weight: 700;
+      font-size: 0.8rem;
+      background: white;
+    }
+    .pv-tag.active {
+      background: #E8762B;
+      border-color: #E8762B;
+      color: white;
+    }
+
+    /* Preview cards */
+    .pv-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.2rem;
+      padding: 1.5rem;
+    }
+    .pv-card {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(44,26,14,0.1);
+    }
+    .pv-card-img {
+      width: 100%;
+      height: 110px;
+      object-fit: cover;
+      background: linear-gradient(135deg, #E8762B, #6B3F1A);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+    }
+    .pv-card-body { padding: 0.8rem; }
+    .pv-badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 99px;
+      background: #E8F8EF;
+      color: #27AE60;
+      border: 1px solid #b2dfc4;
+      margin-bottom: 0.4rem;
+    }
+    .pv-card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.95rem;
+      color: #2C1A0E;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+    .pv-card-meta { font-size: 0.72rem; color: #b86114; font-weight: 600; }
+
+    /* Preview footer */
+    .pv-footer {
+      background: #2C1A0E;
+      color: #ccc;
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.8rem;
+      margin-top: 1rem;
+    }
+    .pv-footer span { color: #E8762B; }
+
+    /* ── TOAST NOTIFICATION ── */
+    #te-toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #27AE60;
+      color: white;
+      padding: 0.6rem 1.5rem;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    #te-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .panel { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🎨</div>
+  <div>
+    <h1>Theme Color Editor</h1>
+    <p>Visually edit your site colors — no :root needed</p>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- ── LEFT: CONTROLS ── -->
+  <aside class="panel" id="panel">
+
+    <div class="panel-title">🍂 Main Palette</div>
+
+    <div class="color-row">
+      <label>Cream (Background)</label>
+      <span class="hex-val" id="val-cream">#FDF6EC</span>
+      <input type="color" id="c-cream" value="#FDF6EC" data-key="cream" />
+    </div>
+    <div class="color-row">
+      <label>Warm (Filter Bar)</label>
+      <span class="hex-val" id="val-warm">#F5E6CC</span>
+      <input type="color" id="c-warm" value="#F5E6CC" data-key="warm" />
+    </div>
+    <div class="color-row">
+      <label>Orange (Primary)</label>
+      <span class="hex-val" id="val-orange">#E8762B</span>
+      <input type="color" id="c-orange" value="#E8762B" data-key="orange" />
+    </div>
+    <div class="color-row">
+      <label>Dark (Nav / Footer)</label>
+      <span class="hex-val" id="val-dark">#2C1A0E</span>
+      <input type="color" id="c-dark" value="#2C1A0E" data-key="dark" />
+    </div>
+    <div class="color-row">
+      <label>Mid (Filter Text)</label>
+      <span class="hex-val" id="val-mid">#991b1b</span>
+      <input type="color" id="c-mid" value="#991b1b" data-key="mid" />
+    </div>
+    <div class="color-row">
+      <label>Light (Subtitles / Meta)</label>
+      <span class="hex-val" id="val-light">#b86114</span>
+      <input type="color" id="c-light" value="#b86114" data-key="light" />
+    </div>
+
+    <div class="panel-title">🏷️ Badge Colors</div>
+
+    <div class="color-row">
+      <label>North (Red)</label>
+      <span class="hex-val" id="val-north">#E84040</span>
+      <input type="color" id="c-north" value="#E84040" data-key="north" />
+    </div>
+    <div class="color-row">
+      <label>South / Veg (Green)</label>
+      <span class="hex-val" id="val-south">#27AE60</span>
+      <input type="color" id="c-south" value="#27AE60" data-key="south" />
+    </div>
+    <div class="color-row">
+      <label>East (Blue)</label>
+      <span class="hex-val" id="val-east">#2980B9</span>
+      <input type="color" id="c-east" value="#2980B9" data-key="east" />
+    </div>
+    <div class="color-row">
+      <label>Simple (Yellow)</label>
+      <span class="hex-val" id="val-simple">#F39C12</span>
+      <input type="color" id="c-simple" value="#F39C12" data-key="simple" />
+    </div>
+    <div class="color-row">
+      <label>Non-Veg (Red)</label>
+      <span class="hex-val" id="val-nonveg">#E74C3C</span>
+      <input type="color" id="c-nonveg" value="#E74C3C" data-key="nonveg" />
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="btn-generate">⚡ Generate CSS</button>
+      <button class="btn btn-secondary" id="btn-reset">↺ Reset to Defaults</button>
+    </div>
+
+    <div class="output-wrap" id="output-wrap" style="display:none">
+      <div class="output-header">
+        Generated CSS
+        <button class="copy-btn" id="btn-copy">Copy</button>
+      </div>
+      <pre id="css-output"></pre>
+    </div>
+
+  </aside>
+
+  <!-- ── RIGHT: LIVE PREVIEW ── -->
+  <main class="preview" id="preview-pane">
+
+    <nav class="pv-nav" id="pv-nav">
+      <div class="pv-brand">🍛 SpiceRoute</div>
+      <div class="pv-links">
+        <span>Home</span>
+        <span>Recipes</span>
+        <span>About</span>
+        <span class="pv-btn" id="pv-btn">Login</span>
+      </div>
+    </nav>
+
+    <div class="pv-hero" id="pv-hero">
+      <h2>Discover <em>Authentic</em> Indian Recipes</h2>
+      <p>From North to South, every dish tells a story of flavour &amp; tradition.</p>
+    </div>
+
+    <div class="pv-filter" id="pv-filter">
+      <div class="pv-tag active" id="pv-tag-active">All</div>
+      <div class="pv-tag">North Indian</div>
+      <div class="pv-tag">South Indian</div>
+      <div class="pv-tag">Veg</div>
+      <div class="pv-tag">Simple</div>
+    </div>
+
+    <div class="pv-cards">
+      <div class="pv-card">
+        <div class="pv-card-img">🍛</div>
+        <div class="pv-card-body">
+          <div class="pv-badge" id="pv-badge-veg">🌿 Veg</div>
+          <div class="pv-card-title" id="pv-card-title-1">Butter Paneer Masala</div>
+          <div class="pv-card-meta" id="pv-meta-1">⏱ 30 min · 👤 4 servings</div>
+        </div>
+      </div>
+      <div class="pv-card">
+        <div class="pv-card-img">🍗</div>
+        <div class="pv-card-body">
+          <div class="pv-badge" style="background:#FDECEA;color:#E74C3C;border-color:#f5c6c2" id="pv-badge-nonveg">🍗 Non-Veg</div>
+          <div class="pv-card-title" id="pv-card-title-2">Chicken Biryani</div>
+          <div class="pv-card-meta" id="pv-meta-2">⏱ 60 min · 👤 6 servings</div>
+        </div>
+      </div>
+      <div class="pv-card">
+        <div class="pv-card-img">🍲</div>
+        <div class="pv-card-body">
+          <div class="pv-badge" style="background:#EBF5FB;color:#2980B9;border-color:#aed6f1" id="pv-badge-east">🌊 East</div>
+          <div class="pv-card-title" id="pv-card-title-3">Fish Curry</div>
+          <div class="pv-card-meta" id="pv-meta-3">⏱ 40 min · 👤 3 servings</div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="pv-footer" id="pv-footer">
+      Made with ❤️ by <span id="pv-footer-link">SpiceRoute</span>
+    </footer>
+
+  </main>
+</div>
+
+<div id="te-toast">✅ CSS Copied!</div>
+
+<script>
+  /* ── COLOR DEFINITIONS ── */
+  const DEFAULTS = {
+    cream:  '#FDF6EC',
+    warm:   '#F5E6CC',
+    orange: '#E8762B',
+    dark:   '#2C1A0E',
+    mid:    '#991b1b',
+    light:  '#b86114',
+    north:  '#E84040',
+    south:  '#27AE60',
+    east:   '#2980B9',
+    simple: '#F39C12',
+    nonveg: '#E74C3C',
+  };
+
+  let colors = { ...DEFAULTS };
+
+  /* ── INIT PICKERS ── */
+  Object.keys(colors).forEach(key => {
+    const picker = document.getElementById(`c-${key}`);
+    if (!picker) return;
+    picker.addEventListener('input', e => {
+      colors[key] = e.target.value;
+      document.getElementById(`val-${key}`).textContent = e.target.value;
+      updatePreview();
+    });
+  });
+
+  /* ── LIVE PREVIEW UPDATE ── */
+  function updatePreview() {
+    const c = colors;
+
+    // Nav
+    const nav = document.getElementById('pv-nav');
+    nav.style.background = c.dark;
+    document.querySelector('.pv-brand').style.color = c.cream;
+    const pvBtn = document.getElementById('pv-btn');
+    pvBtn.style.background = c.orange;
+
+    // Hero
+    const hero = document.getElementById('pv-hero');
+    hero.style.background = `linear-gradient(135deg, ${c.dark} 0%, ${lighten(c.dark, 30)} 60%, ${c.orange} 100%)`;
+
+    // Filter bar
+    const filter = document.getElementById('pv-filter');
+    filter.style.background = c.warm;
+    document.querySelectorAll('.pv-tag').forEach(t => {
+      t.style.borderColor = c.light;
+      t.style.color = c.mid;
+      t.style.background = '#FFFFFF';
+    });
+    const activeTag = document.getElementById('pv-tag-active');
+    activeTag.style.background = c.orange;
+    activeTag.style.borderColor = c.orange;
+    activeTag.style.color = '#FFFFFF';
+
+    // Badges / Meta
+    document.getElementById('pv-badge-veg').style.color = c.south;
+    document.getElementById('pv-badge-nonveg').style.color = c.nonveg;
+    document.getElementById('pv-badge-east').style.color = c.east;
+    ['pv-meta-1','pv-meta-2','pv-meta-3'].forEach(id => {
+      document.getElementById(id).style.color = c.light;
+    });
+    ['pv-card-title-1','pv-card-title-2','pv-card-title-3'].forEach(id => {
+      document.getElementById(id).style.color = c.dark;
+    });
+
+    // Footer
+    document.getElementById('pv-footer').style.background = c.dark;
+    document.getElementById('pv-footer-link').style.color = c.orange;
+
+    // Page bg
+    document.getElementById('preview-pane').style.background = c.cream;
+  }
+
+  /* ── SIMPLE LIGHTEN HELPER ── */
+  function lighten(hex, amount) {
+    let r = parseInt(hex.slice(1,3),16);
+    let g = parseInt(hex.slice(3,5),16);
+    let b = parseInt(hex.slice(5,7),16);
+    r = Math.min(255, r + amount);
+    g = Math.min(255, g + amount);
+    b = Math.min(255, b + amount);
+    return `rgb(${r},${g},${b})`;
+  }
+
+  /* ── GENERATE CSS ── */
+  document.getElementById('btn-generate').addEventListener('click', () => {
+    const c = colors;
+    const css = `/* ══ SITE COLORS ══ Generated by Theme Editor ══ */
+
+/* Paste these values into style.css to replace the color values */
+
+/* Main Palette */
+/* cream  (Background)   : ${c.cream} */
+/* warm   (Filter Bar)   : ${c.warm} */
+/* orange (Primary)      : ${c.orange} */
+/* dark   (Nav/Footer)   : ${c.dark} */
+/* mid    (Filter Text)  : ${c.mid} */
+/* light  (Meta/Subtitle): ${c.light} */
+
+/* Badge Colors */
+/* north  (Red Badge)    : ${c.north} */
+/* south  (Green Badge)  : ${c.south} */
+/* east   (Blue Badge)   : ${c.east} */
+/* simple (Yellow Badge) : ${c.simple} */
+/* nonveg (Red Badge)    : ${c.nonveg} */
+
+/* ── If you ever add :root back, use this block ── */
+:root {
+  --cream:  ${c.cream};
+  --warm:   ${c.warm};
+  --orange: ${c.orange};
+  --dark:   ${c.dark};
+  --mid:    ${c.mid};
+  --light:  ${c.light};
+  --white:  #FFFFFF;
+  --north:  ${c.north};
+  --south:  ${c.south};
+  --east:   ${c.east};
+  --simple: ${c.simple};
+  --veg:    ${c.south};
+  --nonveg: ${c.nonveg};
+}`;
+
+    document.getElementById('css-output').textContent = css;
+    document.getElementById('output-wrap').style.display = 'block';
+    document.getElementById('output-wrap').scrollIntoView({ behavior: 'smooth' });
+  });
+
+  /* ── COPY CSS ── */
+  document.getElementById('btn-copy').addEventListener('click', () => {
+    const text = document.getElementById('css-output').textContent;
+    navigator.clipboard.writeText(text).then(() => showToast('✅ CSS Copied!'));
+  });
+
+  /* ── RESET ── */
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    colors = { ...DEFAULTS };
+    Object.keys(colors).forEach(key => {
+      const picker = document.getElementById(`c-${key}`);
+      if (picker) picker.value = colors[key];
+      const val = document.getElementById(`val-${key}`);
+      if (val) val.textContent = colors[key];
+    });
+    updatePreview();
+    showToast('↺ Reset to defaults');
+  });
+
+  /* ── TOAST ── */
+  function showToast(msg) {
+    const t = document.getElementById('te-toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  // Initial render
+  updatePreview();
+</script>
+</body>
+</html>
